@@ -157,7 +157,8 @@ const insertDataIntoObject = (
         }
         object[dataKey][name].push(dataValue);
 
-        // Store a compound key (e.g. "liquidityRatio_2022") so WA functions
+        // Store a compound key (e.g. "liquidityRatio_2022") so WA fcts
+        
         // can retrieve per-year data isolated to a single metric's peer filter.
         const compoundKey = `${name}_${year}`;
         if (!object[dataKey][compoundKey]) {

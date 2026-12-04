@@ -509,6 +509,14 @@ class ExcelReportGenerator {
    * Generate Excel report with all data
    */
   async createPrintExcel() {
+
+    if (getChartableYears().length === 0) {
+  createToastWarning(
+    "No selected years meet the minimum unique-client requirement. Run a report with qualifying years before exporting."
+  );
+  return;
+}
+
     // Reset XML payload
     this.xmlPayload = "";
 
@@ -609,7 +617,7 @@ class ExcelReportGenerator {
       )}</field>`;
 
       // Add years - MODIFIED TO ENSURE YEARS USE CORRECT FIELD IDS
-      const selectedYears = getSelectedYearsFromLocalStorage() || [];
+      const selectedYears = getChartableYears();
       let fieldId
       for (let i = 0; i < selectedYears.length; i++) {
         const year = selectedYears[i];
@@ -794,7 +802,7 @@ class ExcelReportGenerator {
     }
 
     function getUrlBasedOnYearCount(format, RecordId) {
-      const yearCount = selectedYears_Set.size;
+      const yearCount = getChartableYears().length;
       let tpid = "";
 
       switch (yearCount) {

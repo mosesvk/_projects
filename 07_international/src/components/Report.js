@@ -98,21 +98,18 @@ class ReportComponent {
     // console.log("Displaying report component");
 
     try {
-      // Get selected years
-      const selectedYears = getSelectedYearsFromLocalStorage();
-      if (!selectedYears || selectedYears.length === 0) {
-        console.error("No selected years found, cannot display report");
-        if (typeof createToastWarning === "function") {
-          createToastWarning("Please select years to display the report");
-        }
-        return;
-      }
+// Clear previous results before checking eligible years.
+this.validateReportStructure();
+this.clearReportTables();
 
-      // Prepare report structure
-      this.validateReportStructure();
+const selectedYears = getChartableYears();
 
-      // Clear tables to start fresh
-      this.clearReportTables();
+if (!selectedYears || selectedYears.length === 0) {
+  createToastWarning(
+    "No selected years meet the minimum unique-client requirement."
+  );
+  return;
+}
 
       // Add year columns to all tables
       this.addYearColumnsToAllReportTables(selectedYears);

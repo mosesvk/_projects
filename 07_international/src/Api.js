@@ -3278,29 +3278,43 @@ class AppController {
         window.chartDataCache = {};
       }
 
-      // Fetch peer data with improved error handling
-      let recordsPeer;
-      try {
-        recordsPeer = await this.apiService.getRecordsForPeer(selectedYears);
+// Fetch peer data and refresh client counts on every run.
+let recordsPeer = [];
 
-        // Validate records
-        if (!recordsPeer || recordsPeer.length === 0) {
-          // console.warn("No peer records returned");
-          // Continue anyway, we might have client data
-        } else {
-          // Process peer records
-          recordsPeer = await validateAndNormalizeRecords(recordsPeer);
-          // console.log(`Normalized ${recordsPeer.length} peer records`);
-          window.recordsPeer = recordsPeer;
-          countUniqueClients(recordsPeer);
-        }
-      } catch (error) {
-        // console.error("Error fetching peer data:", error);
-        createToastWarning(
-          "Error fetching peer data. Please try again or adjust your filters."
-        );
-        // Continue anyway, we might have client data
-      }
+try {
+  const fetchedRecords =
+    await this.apiService.getRecordsForPeer(selectedYears);
+
+  if (fetchedRecords && fetchedRecords.length > 0) {
+    recordsPeer = await validateAndNormalizeRecords(fetchedRecords);
+  }
+} catch (error) {
+  recordsPeer = [];
+  createToastWarning(
+    "Error fetching peer data. Please try again or adjust your filters."
+  );
+}
+
+window.recordsPeer = recordsPeer;
+countUniqueClients(recordsPeer);
+
+if (getChartableYears().length === 0) {
+  if (typeof chartManager !== "undefined") {
+    chartManager.destroyAllCharts();
+  }
+
+  if (window.reportComponent) {
+    window.reportComponent.clearReportTables();
+  }
+
+  createToastWarning(
+    "No selected years have at least 3 unique peer clients. Adjust your filters and run again."
+  );
+
+  showApiLoadingFunction("close");
+  return;
+}
+
 
       // Fetch client data with error handling
       let recordsClient;
@@ -3347,7 +3361,7 @@ class AppController {
       // Process the data
       try {
         this.dataProcessor.processAllData(
-          selectedYears,
+          getChartableYears(),
           recordsPeer || [],
           recordsClient || []
         );
@@ -3630,24 +3644,35 @@ document.addEventListener("clientDataLoaded", function (event) {
   );
 });
 
+// Minimum unique clients a year must have to be shown on charts
+const MIN_UNIQUE_CLIENTS_PER_YEAR = 3;
+
 /**
- * Counts and displays the number of unique clients in filtered records
- * @param {NodeList} records - The filtered client records
+ * Counts unique clients per fiscal year in filtered peer records.
+ * Populates:
+ *   window.uniqueClientsByYear      { "2021": Set, "2022": Set, ... }
+ *   window.uniqueClientCountByYear  { "2021": 3, "2022": 12, ... }
+ *   window.suppressedYears          Set of years below the minimum
  */
 function countUniqueClients(records) {
-  // Check if records is valid and has a forEach method
+  const peerDialog = document.getElementById("clientsByYearModal");
+  if (peerDialog?.open) peerDialog.close();
+  window.uniqueClientsByYear = {};
+  window.uniqueClientCountByYear = {};
+  window.suppressedYears = new Set();
+
+  const element = document.getElementById("uniqueClients");
+
   if (!records || typeof records.forEach !== "function") {
-    // console.error("Invalid records provided to countUniqueClients:", records);
-    document.getElementById("uniqueClients").textContent = "0";
+    if (element) element.textContent = "0";
     return;
   }
 
-  // Get the current filter state
   const selectedClients = window.selectedClients_Array
     ? Array.from(window.selectedClients_Array)
     : [];
 
-  // Use a Set to track unique client names
+  // Kept for now so the existing display keeps working until Step 2
   const uniqueClients = new Set();
 
   try {
@@ -3656,36 +3681,55 @@ function countUniqueClients(records) {
         "pe___client_informal_name"
       )?.textContent;
 
-      // Only count clients that are in the selectedClients_Array
-      if (clientName && selectedClients.includes(clientName)) {
-        uniqueClients.add(clientName);
+      const year = record
+        .querySelector("fiscal_ye_date_formatted_year_text")
+        ?.textContent?.trim();
+
+      if (!clientName || !selectedClients.includes(clientName)) return;
+
+      uniqueClients.add(clientName);
+
+      if (!year) return;
+      if (!window.uniqueClientsByYear[year]) {
+        window.uniqueClientsByYear[year] = new Set();
+      }
+      window.uniqueClientsByYear[year].add(clientName);
+    });
+
+    // Include selected years even when no peer clients were found.
+const selectedYears = getSelectedYearsFromLocalStorage() || [];
+
+selectedYears.forEach((year) => {
+  const yearKey = String(year).trim();
+
+  if (!window.uniqueClientsByYear[yearKey]) {
+    window.uniqueClientsByYear[yearKey] = new Set();
+  }
+});
+
+    // Derive counts + suppressed years
+    Object.keys(window.uniqueClientsByYear).forEach((year) => {
+      const size = window.uniqueClientsByYear[year].size;
+      window.uniqueClientCountByYear[year] = size;
+      if (size < MIN_UNIQUE_CLIENTS_PER_YEAR) {
+        window.suppressedYears.add(year);
       }
     });
 
-    // Console log the list of unique clients being pulled
-    // console.log("📋 Unique Peer Clients Found:", Array.from(uniqueClients));
-    // console.log("📝 Client List:", Array.from(uniqueClients));
+    console.table(window.uniqueClientCountByYear);
+    console.log("Suppressed years:", Array.from(window.suppressedYears));
 
-    // Update the UI with the count
+    // --- existing behavior, unchanged for now ---
     const count = uniqueClients.size;
-    if (count < 6) {
-      createToastWarning("There are 5 or less Unique Clients in Peer Records.");
+    if (count < MIN_UNIQUE_CLIENTS_PER_YEAR) {
+      createToastWarning(
+  `There are fewer than ${MIN_UNIQUE_CLIENTS_PER_YEAR} unique clients in the peer records.`
+);
     }
-    const element = document.getElementById("uniqueClients");
-    if (element) {
-      element.textContent = count;
-    } else {
-      createToastWarning("There are 5 or less Unique Clients in Peer Records.");
-    }
-
-    // console.log(`Counted ${count} unique clients after filtering`);
-    // console.log("Unique clients list:", Array.from(uniqueClients));
+    if (element) element.textContent = count;
   } catch (error) {
-    // console.error("Error counting unique clients:", error);
-    const element = document.getElementById("uniqueClients");
-    if (element) {
-      element.textContent = "0";
-    }
+    console.error("Error counting unique clients:", error);
+    if (element) element.textContent = "0";
   }
 }
 
@@ -3905,7 +3949,190 @@ if (!window.dataProcessor) {
 
 window.onload = () => {
   if (!window.appController) {
-    // console.log("Initializing AppController");
     window.appController = new AppController();
   }
 };
+
+// BEGIN PEER CLIENTS DIALOG - identical UI in both Quickbase applications.
+(function () {
+  const byId = id => document.getElementById(id);
+  const controls = { from: 'clientsByYearFrom', to: 'clientsByYearTo', sort: 'clientsByYearSort', search: 'clientsByYearSearch' };
+  const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+  let snapshot = {};
+  let suppressed = new Set();
+
+  function getView(all = false) {
+    const from = byId(controls.from).value;
+    const to = byId(controls.to).value;
+    const query = all ? '' : byId(controls.search).value.trim().toLocaleLowerCase();
+    const years = Object.keys(snapshot).sort(collator.compare).filter(year =>
+      all || ((!from || collator.compare(year, from) >= 0) && (!to || collator.compare(year, to) <= 0))
+    );
+    const rows = [];
+    const counts = [];
+    years.forEach(year => {
+      const names = snapshot[year].filter(name => name.toLocaleLowerCase().includes(query));
+      counts.push({year, count: names.length});
+      names.forEach(name => rows.push({year, name, empty: false}));
+      if (!snapshot[year].length && !query) rows.push({year, name: 'No peer organizations with data for this year.', empty: true});
+    });
+    const sort = byId(controls.sort).value;
+    rows.sort((a, b) => {
+      const yearOrder = collator.compare(a.year, b.year);
+      const nameOrder = collator.compare(a.name, b.name);
+      if (sort === 'name-asc') return nameOrder || yearOrder;
+      if (sort === 'name-desc') return -nameOrder || yearOrder;
+      return (sort === 'year-desc' ? -yearOrder : yearOrder) || nameOrder;
+    });
+    if (sort === 'year-desc') counts.reverse();
+    return {rows, counts};
+  }
+
+  function setCopyMenu(open) {
+    byId('clientsByYearCopyMenu').hidden = !open;
+    byId('copyClientsByYear').setAttribute('aria-expanded', String(open));
+  }
+
+  function render() {
+    setCopyMenu(false);
+    const view = getView();
+    const body = byId('clientsByYearBody');
+    body.replaceChildren();
+    view.rows.forEach(row => {
+      const tr = document.createElement('tr');
+      const year = document.createElement('td');
+      const label = document.createElement('span');
+      label.className = 'pc-year';
+      label.textContent = row.year;
+      year.append(label);
+      if (suppressed.has(row.year)) {
+        const note = document.createElement('span');
+        note.className = 'pc-note';
+        note.textContent = 'Excluded from charts';
+        note.title = 'Below the minimum peer count for this year.';
+        year.append(note);
+      }
+      const name = document.createElement('td');
+      name.textContent = row.name;
+      if (row.empty) name.className = 'pc-empty-year';
+      tr.append(year, name);
+      body.append(tr);
+    });
+    if (!view.rows.length) {
+      const tr = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 2;
+      cell.className = 'pc-empty';
+      cell.textContent = Object.keys(snapshot).length ? 'No organizations match these filters.' : 'No data yet. Generate a presentation first.';
+      tr.append(cell);
+      body.append(tr);
+    }
+    const counts = byId('clientsByYearCounts');
+    counts.replaceChildren();
+    view.counts.forEach(item => {
+      const chip = document.createElement('span');
+      chip.className = 'pc-year-chip';
+      const year = document.createElement('strong');
+      year.textContent = item.year;
+      const count = document.createElement('span');
+      count.textContent = item.count + (item.count === 1 ? ' client' : ' clients');
+      chip.append(year, count);
+      counts.append(chip);
+    });
+    const populated = view.rows.filter(row => !row.empty);
+    const unique = new Set(populated.map(row => row.name)).size;
+    byId('clientsByYearSummary').textContent = unique + ' unique organizations | ' + view.counts.length + ' years | ' + populated.length + ' organization-year entries';
+    byId('clientsByYearStatus').textContent = '';
+    body.closest('.pc-table-wrap').scrollTop = 0;
+  }
+
+  function open() {
+    snapshot = Object.fromEntries(Object.entries(window.uniqueClientsByYear || {}).map(([year, names]) =>
+      [String(year), Array.from(new Set(names))]
+    ));
+    suppressed = new Set(Array.from(window.suppressedYears || [], String));
+    const years = Object.keys(snapshot).sort(collator.compare);
+    ['from', 'to'].forEach(key => {
+      const select = byId(controls[key]);
+      select.replaceChildren();
+      years.forEach(year => {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        select.append(option);
+      });
+      select.disabled = !years.length;
+      select.value = (key === 'from' ? years[0] : years[years.length - 1]) || '';
+    });
+    byId(controls.sort).value = 'year-asc';
+    byId(controls.search).value = '';
+    render();
+    byId('clientsByYearModal').showModal();
+  }
+
+  async function copy(all) {
+    const view = getView(all);
+    setCopyMenu(false);
+    const status = byId('clientsByYearStatus');
+    if (!view.rows.length) {
+      status.textContent = 'No results to copy.';
+      byId('copyClientsByYear').focus();
+      return;
+    }
+    // TSV pastes into spreadsheet columns. Escape formula-leading names as text.
+    const cell = value => {
+      const text = String(value).replace(/[\t\r\n]+/g, ' ');
+      return /^[=+@-]/.test(text) ? "'" + text : text;
+    };
+    const lines = ['Year\tOrganization\tChart status', ...view.rows.map(row =>
+      [row.year, row.name, suppressed.has(row.year) ? 'Below minimum - excluded from charts' : ''].map(cell).join('\t')
+    )];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      status.textContent = (all ? 'Full list copied' : 'Viewed results copied') + ': ' + view.rows.filter(row => !row.empty).length + ' organization-year entries.';
+    } catch (error) {
+      status.textContent = 'Clipboard access was blocked. Allow clipboard access in your browser and try again.';
+    }
+    byId('copyClientsByYear').focus();
+  }
+
+  document.addEventListener('click', event => {
+    const target = event.target.closest('button');
+    const id = target?.id;
+    const modal = byId('clientsByYearModal');
+    if (!modal) return;
+    if (id === 'viewClientsByYear') open();
+    else if (id === 'closeClientsByYear') modal.close();
+    else if (id === 'copyClientsByYear') {
+      const opening = byId('clientsByYearCopyMenu').hidden;
+      setCopyMenu(opening);
+      if (opening) byId('copyClientsByYearViewed').focus();
+    }
+    else if (id === 'copyClientsByYearViewed') copy(false);
+    else if (id === 'copyClientsByYearAll') copy(true);
+    else if (!event.target.closest('.pc-copy')) setCopyMenu(false);
+  });
+
+  document.addEventListener('change', event => {
+    const id = event.target.id;
+    if (![controls.from, controls.to, controls.sort].includes(id)) return;
+    const from = byId(controls.from);
+    const to = byId(controls.to);
+    if (collator.compare(from.value, to.value) > 0) {
+      if (id === controls.from) to.value = from.value;
+      else from.value = to.value;
+    }
+    render();
+  });
+  document.addEventListener('input', event => {
+    if (event.target.id === controls.search) render();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && byId('clientsByYearModal')?.open && !byId('clientsByYearCopyMenu').hidden) {
+      event.preventDefault();
+      setCopyMenu(false);
+      byId('copyClientsByYear').focus();
+    }
+  });
+})();
+// END PEER CLIENTS DIALOG

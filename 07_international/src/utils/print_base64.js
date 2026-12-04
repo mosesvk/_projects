@@ -1076,6 +1076,13 @@ function completeProgressUI(total) {
  * Enhanced version of mainPrint using ApexCharts dataURI with fixed dimensions
  */
 async function apexChartsExportPrint() {
+  if (getChartableYears().length === 0) {
+    createToastWarning(
+      "No selected years meet the minimum unique-client requirement. Run a report with qualifying years before exporting."
+    );
+    return;
+  }
+
   showApiLoadingFunction("open", "print");
 
   const printButton = document.getElementById("printBase64");
@@ -1185,10 +1192,10 @@ async function apexChartsExportPrint() {
 
     if (errorCode === "0") {
       const recordId = xmlResponse.find("qdbapi").find("rid").text();
-      createToastSuccess(
-        `The presentation will be sent to your email address in the next 5 minutes from clientportal@capincrouse.com.  If you do not receive it, please email capindata@capincrouse.com for assistance.`, 
-        true
-      );
+createToastSuccess(
+  `The presentation will be sent to your email address in the next 5 minutes from CapinCrouse Client Portal (ClientPortal@CapinCrouse.com). If you do not receive it, please email lwhinnery@criadv.com for assistance.`,
+  true
+);
     } else {
       const errorText =
         xmlResponse.find("qdbapi").find("errtext").text() || "Unknown error";
@@ -1222,7 +1229,7 @@ function buildUploadXml(results) {
   let uploadXml = "<qdbapi><apptoken>c3qhvhmcgbwze7hwbiavcm3hnmc</apptoken>";
 
   // Add metadata
-  const selectedYears = getSelectedYearsFromLocalStorage();
+  const selectedYears = getChartableYears();
   const uniqueClients = document.getElementById("uniqueClients").innerHTML;
 
   uploadXml += createFieldXml(171, ClientRid);

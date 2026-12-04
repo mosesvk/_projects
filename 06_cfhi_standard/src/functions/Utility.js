@@ -1416,8 +1416,8 @@ const range = () => {
       }
       
       // Constrain within valid range
-      this.minprice = Math.max(this.min, Math.min(this.minprice, this.maxprice - 500));
-      
+      this.minprice = Math.max(this.min, Math.min(this.minprice, this.maxprice));
+
       // Calculate thumb position
       this.minthumb =
         ((this.minprice - this.min) / (this.max - this.min)) * 100;
@@ -1457,7 +1457,7 @@ const range = () => {
       }
       
       // Constrain within valid range
-      this.maxprice = Math.max(this.minprice + 500, Math.min(this.maxprice, this.max));
+      this.maxprice = Math.max(this.minprice, Math.min(this.maxprice, this.max));
       
       // Calculate thumb position
       this.maxthumb =

@@ -283,7 +283,7 @@ class ChartManager {
       const operatingData = data[`${operating}_Client`];
       const totalData = data[`${total}_Client`];
 
-      const selectedYearsArray = getSelectedYearsFromLocalStorage();
+      const selectedYearsArray = getChartableYears();
 
       // Use the getSeriesData function to generate series data
       const seriesData = getSeriesData(
@@ -360,7 +360,7 @@ class ChartManager {
     const investingData = data[`${investing}_Client`];
     const operatingData = data[`${operating}_Client`];
     const totalData = data[`${total}_Client`];
-    const selectedYears = getSelectedYearsFromLocalStorage();
+    const selectedYears = getChartableYears();
     if (!selectedYears || !selectedYears.length) return;
 
     // Find the modal element
