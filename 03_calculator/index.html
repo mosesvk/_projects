@@ -295,7 +295,11 @@
                   />
                 </div>
                 <dt class="text-xl font-bold text-gray-600">
-                  State Tax Deduction Savings
+                  State Tax Deduction Savings<sup><a
+                    href="#colorado-income-tax-note"
+                    aria-label="See the Colorado income tax footnote"
+                    class="text-blue underline"
+                  >*</a></sup>
                 </dt>
                 <dd
                   id="stateTaxDeduction"
@@ -353,7 +357,11 @@
                 </div>
 
                 <dt class="text-xl font-bold text-gray-600">
-                  State Tax Deduction Savings
+                  State Tax Deduction Savings<sup><a
+                    href="#colorado-income-tax-note"
+                    aria-label="See the Colorado income tax footnote"
+                    class="text-blue underline"
+                  >*</a></sup>
                 </dt>
                 <dd
                   id="stateTaxDeductionWithout"
@@ -411,12 +419,6 @@
             For personalized tax guidance, each person should consult their own tax advisor.
           </p>
           <p class="block text-md text-gray-500">
-            The “State Tax Deduction Savings” amount applies Colorado’s income
-            tax rate of 4.4% to your donation amount. This income tax
-            rate is fixed by statute and is reflected in this calculator as of
-            March 2025.
-          </p>
-          <p class="block text-md text-gray-500">
             The “Colorado Child Care Contribution Credit” is 50% of the amount
             of a contribution made to a qualifying Colorado childcare charitable
             organization. This calculator caps the credit at $20,000 for individuals
@@ -428,6 +430,80 @@
             amount. The federally deductible contribution amount is the donation
             amount reduced by the amount of the Colorado Child Care Contribution Credit.
           </p>
+          <section
+            id="colorado-income-tax-note"
+            aria-labelledby="colorado-income-tax-note-title"
+            tabindex="-1"
+            class="grid gap-y-4 text-gray-600"
+          >
+            <h2 id="colorado-income-tax-note-title" class="font-semibold">
+              * Colorado income tax
+            </h2>
+            <p>
+              On November 3, 2026, Colorado voters approved Amendment 87,
+              which changes Colorado’s flat income tax to a graduated income
+              tax. The table shows the proposed rates by taxable income bracket.
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-right text-sm">
+                <caption class="pb-2 text-left font-semibold">
+                  Proposed 2027 graduated income tax rates under Amendment 87
+                </caption>
+                <thead class="border-y border-gray-300 bg-gray-50">
+                  <tr>
+                    <th scope="col" class="px-3 py-2 text-left">Taxable income bracket</th>
+                    <th scope="col" class="px-3 py-2">Current tax rate</th>
+                    <th scope="col" class="px-3 py-2">Amendment 87 tax rate</th>
+                    <th scope="col" class="px-3 py-2">Difference (percentage points)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-b border-gray-200">
+                    <th scope="row" class="px-3 py-2 text-left font-normal">$25,000 or less</th>
+                    <td class="px-3 py-2">4.4%</td>
+                    <td class="px-3 py-2">3.7%</td>
+                    <td class="px-3 py-2">−0.7</td>
+                  </tr>
+                  <tr class="border-b border-gray-200">
+                    <th scope="row" class="px-3 py-2 text-left font-normal">$25,001 to $100,000</th>
+                    <td class="px-3 py-2">4.4%</td>
+                    <td class="px-3 py-2">4.2%</td>
+                    <td class="px-3 py-2">−0.2</td>
+                  </tr>
+                  <tr class="border-b border-gray-200">
+                    <th scope="row" class="px-3 py-2 text-left font-normal">$100,001 to $500,000</th>
+                    <td class="px-3 py-2">4.4%</td>
+                    <td class="px-3 py-2">4.4%</td>
+                    <td class="px-3 py-2">0.0</td>
+                  </tr>
+                  <tr class="border-b border-gray-200">
+                    <th scope="row" class="px-3 py-2 text-left font-normal">$500,001 to $750,000</th>
+                    <td class="px-3 py-2">4.4%</td>
+                    <td class="px-3 py-2">7.4%</td>
+                    <td class="px-3 py-2">+3.0</td>
+                  </tr>
+                  <tr class="border-b border-gray-200">
+                    <th scope="row" class="px-3 py-2 text-left font-normal">$750,001 to $1,000,000</th>
+                    <td class="px-3 py-2">4.4%</td>
+                    <td class="px-3 py-2">7.9%</td>
+                    <td class="px-3 py-2">+3.5</td>
+                  </tr>
+                  <tr class="border-b border-gray-200">
+                    <th scope="row" class="px-3 py-2 text-left font-normal">More than $1,000,000</th>
+                    <td class="px-3 py-2">4.4%</td>
+                    <td class="px-3 py-2">8.4%</td>
+                    <td class="px-3 py-2">+4.0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The measure is currently being contested. The calculator
+              continues to apply the flat 4.4% rate to the donation amount
+              to estimate state tax deduction savings. We’ll update the
+              calculator once the challenge is resolved.
+            </p>
+          </section>
         </div>
         <hr
           class="my-6 border-gray-200 sm:mx-auto dark:border-gray-700 lg:my-8"
