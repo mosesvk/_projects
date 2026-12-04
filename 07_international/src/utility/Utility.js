@@ -1129,6 +1129,25 @@ const getSelectedYearsFromLocalStorage = () => {
   return storedSelectedYears;
 };
 
+/**
+ * Returns selected years minus any year suppressed for having too few
+ * unique peer clients. Single chokepoint for the per-year minimum rule.
+ */
+function getChartableYears() {
+  const selectedYears = getSelectedYearsFromLocalStorage() || [];
+
+  // No suppression data yet (e.g. before a run) — pass through unchanged
+  if (!window.suppressedYears || window.suppressedYears.size === 0) {
+    return selectedYears;
+  }
+
+  return selectedYears.filter(
+    (year) => !window.suppressedYears.has(String(year))
+  );
+}
+
+window.getChartableYears = getChartableYears;
+
 const resetSelectedYearsFromLocalStorage = () => {
   localStorage.setItem("selectedYears", JSON.stringify([]));
 };

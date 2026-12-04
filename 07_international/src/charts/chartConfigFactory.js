@@ -34,8 +34,7 @@ class ChartConfigFactory {
     const { dataPeer, dataClient, parsedData, numType, fixedNum, wa } = options;
 
     // Get the selected years
-    const selectedYears = getSelectedYearsFromLocalStorage();
-    if (!selectedYears || !selectedYears.length) {
+const selectedYears = getChartableYears();    if (!selectedYears || !selectedYears.length) {
       console.warn(`No selected years found for modal ${mainName}`);
       return;
     }
@@ -324,7 +323,7 @@ class ChartConfigFactory {
     // const isAnnualizedInvestmentReturn =
     //   mainName === "annualizedInvestmentReturn";
     // const isCostOfContributions = mainName === "costOfContributions";
-    const selectedYearsArray = getSelectedYearsFromLocalStorage();
+    const selectedYearsArray = getChartableYears();
 
     // Get chart data with explicit data refresh
     // IMPORTANT: For costOfContributions, always use "costOfContributions" as mainName
@@ -704,7 +703,7 @@ class ChartConfigFactory {
     benchmark,
     title,
   }) {
-    const selectedYearsArray = getSelectedYearsFromLocalStorage();
+    const selectedYearsArray = getChartableYears();
     let clientArray = [],
       peerAvg = [],
       peerMid = [],
@@ -1116,7 +1115,7 @@ class ChartConfigFactory {
     const chartSeries = seriesData || [];
 
     // Get selected years array for categories
-    const selectedYearsArray = getSelectedYearsFromLocalStorage();
+    const selectedYearsArray = getChartableYears();
 
     // Create formatters for cash flow
     const formatters = this._createCashFlowFormatters();
@@ -1230,7 +1229,7 @@ class ChartConfigFactory {
     wa,
     parsedData,
   }) {
-    const selectedYearsArray = getSelectedYearsFromLocalStorage() || [];
+    const selectedYearsArray = getChartableYears() || [];
 
     if (!Array.isArray(selectedYearsArray) || selectedYearsArray.length === 0) {
       return { noData: { text: "No years selected" } };
@@ -1511,7 +1510,7 @@ class ChartConfigFactory {
     wa,
     parsedData,
   }) {
-    const selectedYearsArray = getSelectedYearsFromLocalStorage();
+    const selectedYearsArray = getChartableYears();
 
     // IMPORTANT: Normalize mainName to "costOfContributions" to ensure both charts
     // (costOfContributionsDetailView and costOfContributions) use the same cache and peer averages
@@ -1924,7 +1923,7 @@ class ChartConfigFactory {
     wa,
     parsedData,
   }) {
-    const selectedYearsArray = getSelectedYearsFromLocalStorage();
+    const selectedYearsArray = getChartableYears();
 
     // Extract net assets without donor restrictions data
     const netAssetsWithoutDRData = [];

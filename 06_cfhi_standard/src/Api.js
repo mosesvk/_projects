@@ -19,7 +19,6 @@ class DataStore {
 
       // Estimate new data size
       const sizeInfo = this.estimateDataSize();
-      // console.log(`New data size: ${sizeInfo.sizeMB}MB`);
 
       // Check if we're approaching quota limits
       if (parseFloat(quotaInfo.percentage) > 80) {

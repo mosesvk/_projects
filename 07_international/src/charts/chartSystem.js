@@ -63,7 +63,7 @@ class ChartSystem {
     console.log(`Updating modal for ${mainName}`);
   
     // Get the selected years from local storage
-    const selectedYears = getSelectedYearsFromLocalStorage();
+    const selectedYears = getChartableYears();
     if (!selectedYears || !selectedYears.length) {
       console.warn(`No selected years found for modal ${mainName}`);
       return;
@@ -102,7 +102,7 @@ class ChartSystem {
     });
   }
 
-  // Update cash flow modal with specialized format
+  // Update cash flow modal with specialized format 
   updateCashFlowModal(
     mainName,
     data,
@@ -112,7 +112,7 @@ class ChartSystem {
     const investingData = data[`${investing}_Client`];
     const operatingData = data[`${operating}_Client`];
     const totalData = data[`${total}_Client`];
-    const selectedYears = getSelectedYearsFromLocalStorage();
+    const selectedYears = getChartableYears();
 
     // Find the modal element
     const modal = document.getElementById(`${mainName}_modal`);

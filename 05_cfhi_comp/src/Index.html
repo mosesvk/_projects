@@ -198,8 +198,89 @@
         background-color: #4b5563 !important;
       }
     </style>
+  <style id="peerClientsDialogStyles">
+    /* Peer clients dialog: keep identical in Higher Education and International. */
+    #clientsByYearModal { --pc-blue:#326eaa; --pc-green:#83b240; --pc-bg:#fff; --pc-soft:#f4f7fa; --pc-text:#243746; --pc-muted:#617180; --pc-line:#dce4eb; color-scheme:light; box-sizing:border-box; position:fixed; inset:0; margin:auto; padding:0; width:min(860px, calc(100vw - 32px)); max-width:none; height:min(680px, calc(100dvh - 48px)); max-height:calc(100dvh - 48px); border:1px solid var(--pc-line); border-top:4px solid var(--pc-green); border-radius:12px; background:var(--pc-bg); color:var(--pc-text); box-shadow:0 24px 80px #142b4050; font:400 14px/1.5 Arial, Helvetica, sans-serif; text-align:left; }
+    #clientsByYearModal::backdrop { background:rgba(20,37,52,.55); }
+    #clientsByYearModal *, #clientsByYearModal *::before, #clientsByYearModal *::after { box-sizing:border-box; }
+    #clientsByYearModal .pc-shell { display:flex; flex-direction:column; height:100%; min-height:0; }
+    #clientsByYearModal .pc-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 24px 16px; flex-shrink:0; }
+    #clientsByYearModal h2 { margin:0; color:var(--pc-blue); font-size:20px; font-weight:700; line-height:1.3; }
+    #clientsByYearModal p { margin:4px 0 0; }
+    #clientsByYearModal .pc-subtitle, #clientsByYearModal .pc-summary { color:var(--pc-muted); font-size:12px; }
+    #clientsByYearModal .pc-actions { display:flex; align-items:center; gap:8px; }
+    #clientsByYearModal button, #clientsByYearModal select, #clientsByYearModal input { font:inherit; color:var(--pc-text); }
+    #clientsByYearModal button { cursor:pointer; }
+    #clientsByYearModal .pc-button { display:inline-flex; justify-content:center; align-items:center; gap:7px; min-height:36px; padding:7px 12px; border:1px solid var(--pc-line); border-radius:6px; background:var(--pc-bg); white-space:nowrap; }
+    #clientsByYearModal .pc-button:hover { background:var(--pc-soft); }
+    #clientsByYearModal .pc-primary { background:var(--pc-blue); border-color:var(--pc-blue); color:#fff; }
+    #clientsByYearModal .pc-primary:hover { background:#245887; }
+    #clientsByYearModal svg { width:16px; height:16px; flex-shrink:0; }
+    #clientsByYearModal :focus-visible { outline:3px solid #83b240; outline-offset:2px; }
+    #clientsByYearModal .pc-copy { position:relative; }
+    #clientsByYearModal .pc-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:5; width:240px; padding:5px; border:1px solid var(--pc-line); border-radius:8px; background:var(--pc-bg); box-shadow:0 8px 24px #142b4025; }
+    #clientsByYearModal .pc-menu[hidden] { display:none; }
+    #clientsByYearModal .pc-menu button { display:block; width:100%; padding:10px; text-align:left; border:0; border-radius:4px; background:transparent; }
+    #clientsByYearModal .pc-menu button:hover { background:var(--pc-soft); }
+    #clientsByYearModal .pc-menu small { display:block; color:var(--pc-muted); font-size:11px; }
+    #clientsByYearModal .pc-filters { display:grid; grid-template-columns:110px 110px 170px minmax(120px,1fr); gap:12px; padding:14px 24px; background:var(--pc-soft); border-top:1px solid var(--pc-line); border-bottom:1px solid var(--pc-line); flex-shrink:0; }
+    #clientsByYearModal label { display:flex; flex-direction:column; gap:5px; font-size:11px; font-weight:700; color:var(--pc-muted); }
+    #clientsByYearModal select, #clientsByYearModal input { width:100%; height:36px; min-width:0; border:1px solid var(--pc-line); border-radius:5px; padding:6px 9px; background:var(--pc-bg); font-size:13px; font-weight:400; }
+    #clientsByYearModal .pc-overview { padding:12px 24px; flex-shrink:0; }
+    #clientsByYearModal .pc-years { display:flex; flex-wrap:wrap; gap:6px; max-height:80px; overflow:auto; margin-top:8px; }
+    #clientsByYearModal .pc-year-chip { display:inline-flex; align-items:center; gap:7px; padding:3px 8px; border:1px solid var(--pc-line); border-radius:5px; font-size:12px; background:var(--pc-soft); }
+    #clientsByYearModal .pc-year-chip strong { color:var(--pc-blue); }
+    #clientsByYearModal .pc-year-chip span { color:var(--pc-muted); }
+    #clientsByYearModal .pc-table-wrap { flex:1; min-height:0; overflow:auto; border-top:1px solid var(--pc-line); }
+    #clientsByYearModal table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; font:inherit; }
+    #clientsByYearModal th { position:sticky; top:0; z-index:1; padding:9px 24px; background:var(--pc-soft); color:var(--pc-muted); text-align:left; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; border-bottom:1px solid var(--pc-line); }
+    #clientsByYearModal th:first-child { width:155px; }
+    #clientsByYearModal td { padding:7px 24px; border-bottom:1px solid var(--pc-line); vertical-align:top; overflow-wrap:anywhere; font-size:13px; }
+    #clientsByYearModal tr:nth-child(even) td { background:var(--pc-soft); }
+    #clientsByYearModal tbody tr:hover td { background:#326eaa12; }
+    #clientsByYearModal .pc-year { font-weight:700; color:var(--pc-blue); }
+    #clientsByYearModal .pc-note { display:block; color:var(--pc-muted); font-size:10px; font-weight:400; }
+    #clientsByYearModal .pc-empty-year { color:var(--pc-muted); font-style:italic; }
+    #clientsByYearModal .pc-empty { padding:28px 24px; text-align:center; color:var(--pc-muted); }
+    #clientsByYearModal .pc-footer { padding:10px 24px; border-top:1px solid var(--pc-line); color:var(--pc-muted); font-size:11px; flex-shrink:0; }
+    #clientsByYearModal #clientsByYearStatus { min-height:16px; color:var(--pc-blue); font-weight:700; }
+    .dark #clientsByYearModal { --pc-blue:#8dbce6; --pc-bg:#1f2937; --pc-soft:#263343; --pc-text:#e5edf5; --pc-muted:#b2c0ce; --pc-line:#435366; color-scheme:dark; }
+    .dark #clientsByYearModal .pc-primary { background:#326eaa; border-color:#326eaa; }
+    @media (max-width:600px) { #clientsByYearModal { width:calc(100vw - 16px); height:calc(100dvh - 24px); max-height:calc(100dvh - 24px); } #clientsByYearModal .pc-header { align-items:flex-start; flex-wrap:wrap; padding:16px; } #clientsByYearModal .pc-filters { grid-template-columns:1fr 1fr; padding:12px 16px; gap:8px; } #clientsByYearModal .pc-overview { padding:10px 16px; } #clientsByYearModal th, #clientsByYearModal td { padding-left:16px; padding-right:16px; } #clientsByYearModal th:first-child { width:115px; } #clientsByYearModal .pc-footer { padding:10px 16px; } }
+    </style>
   </head>
   <body>
+    <dialog id="clientsByYearModal" aria-labelledby="clientsByYearTitle" aria-describedby="clientsByYearDescription">
+      <div class="pc-shell">
+        <header class="pc-header">
+          <div><h2 id="clientsByYearTitle">Peer Clients by Year</h2><p id="clientsByYearDescription" class="pc-subtitle">Organizations with data in this presentation's peer group.</p></div>
+          <div class="pc-actions">
+            <div class="pc-copy">
+              <button id="copyClientsByYear" class="pc-button pc-primary" type="button" aria-expanded="false" aria-controls="clientsByYearCopyMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                Copy <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="clientsByYearCopyMenu" class="pc-menu" hidden>
+                <button id="copyClientsByYearViewed" type="button">Copy viewed results<small>Only the current year and name filters</small></button>
+                <button id="copyClientsByYearAll" type="button">Copy full list<small>All years and organizations in this presentation</small></button>
+              </div>
+            </div>
+            <button id="closeClientsByYear" class="pc-button" type="button" aria-label="Close peer clients dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>Close</button>
+          </div>
+        </header>
+        <div class="pc-filters">
+          <label>From year<select id="clientsByYearFrom"></select></label>
+          <label>To year<select id="clientsByYearTo"></select></label>
+          <label>Sort by<select id="clientsByYearSort"><option value="year-asc">Year: oldest first</option><option value="year-desc">Year: newest first</option><option value="name-asc">Name: A to Z</option><option value="name-desc">Name: Z to A</option></select></label>
+          <label>Find an organization<input id="clientsByYearSearch" type="search" placeholder="Search by name" autocomplete="off"></label>
+        </div>
+        <div class="pc-overview"><p id="clientsByYearSummary" class="pc-summary" aria-live="polite"></p><div id="clientsByYearCounts" class="pc-years" aria-label="Client counts by year"></div></div>
+        <div class="pc-table-wrap" tabindex="0" role="region" aria-label="Peer organizations by year">
+          <table aria-label="Peer organizations by year"><thead><tr><th scope="col">Year</th><th scope="col">Organization</th></tr></thead><tbody id="clientsByYearBody"></tbody></table>
+        </div>
+        <footer class="pc-footer">Counts are unique within each year. An organization may appear in multiple years.<p id="clientsByYearStatus" role="status" aria-live="polite"></p></footer>
+      </div>
+    </dialog>
     <nav
       id="nav"
       class="fixed z-30 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700"
@@ -493,6 +574,10 @@
           <div class="flex flex-row colorBlue text-right dark:text-white">
             <p class="font-bold">
               Peer group size - <span id="uniqueClients"></span>
+              <button id="viewClientsByYear" type="button" aria-haspopup="dialog" aria-controls="clientsByYearModal"
+                class="ml-3 px-3 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-700">
+                View Clients by Year
+              </button>
             </p>
           </div>
           <div class="flex items-center">
@@ -1876,6 +1961,12 @@
                               class="px-6 py-4 font-medium text-gray-900 whitespace-normal dark:text-white"
                             >
                               Contributions without Donor Restrictions
+                              <div>
+                                <span
+                                  class="text-sm font-medium italic text-gray-600 dark:text-gray-300"
+                                  >(Excluding large one-time gifts)</span
+                                >
+                              </div>
                             </th>
                           </tr>
                           <tr
@@ -1887,6 +1978,12 @@
                               class="px-6 py-4 font-medium text-gray-900 whitespace-normal dark:text-white"
                             >
                               Total Contributions
+                              <div>
+                                <span
+                                  class="text-sm font-medium italic text-gray-600 dark:text-gray-300"
+                                  >(Excluding large one-time gifts)</span
+                                >
+                              </div>
                             </th>
                           </tr>
                           <tr
